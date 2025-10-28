@@ -1,0 +1,99 @@
+name: Deploy Frontend to GitHub Pages
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./frontend
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+# backend/Dockerfile
+FROM python:3.11-slim
+WORKDIR /app<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diaz AI – Fırsat Analizi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Diaz AI</div>
+  <nav class="nav">
+    <a href="#" class="active">Analiz</a>
+    <a href="#about">Hakkında</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="panel">
+    <h2>İlan Analizi</h2>
+    <div class="grid">
+      <div class="field"><label>Marka</label><input id="make" value="BMW"></div>
+      <div class="field"><label>Model</label><input id="model" value="320i"></div>
+      <div class="field"><label>Yıl</label><input id="year" type="number" value="2021"></div>
+      <div class="field"><label>Km</label><input id="km" type="number" value="52000"></div>
+      <div class="field"><label>İlan Fiyatı (TL)</label><input id="price" type="number" value="1200000"></div>
+      <div class="field"><label>Not</label><input id="desc" placeholder="temiz, değişensiz, 1-2 boya"></div>
+    </div>
+    <div class="actions">
+      <button id="btnPredict">Fiyat Tahmini</button>
+      <button id="btnDeal">Fırsat Skoru</button>
+      <button id="btnClassify" class="ghost">Metni Sınıflandır</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Sonuç</h2>
+    <pre id="out" class="out"></pre>
+  </section>
+
+  <section class="panel" id="about">
+    <h2>Hakkında</h2>
+    <p>Bu demo; yerel ML modeliyle piyasa tahmini, fırsat skoru ve açıklamadan etiket çıkarımı yapar.
+    Backend adresini ayarladıktan sonra GitHub Pages’te sorunsuz çalışır.</p>
+  </section>
+</main>
+
+<footer class="footer">© <span id="year"></span> Diaz AI</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8001
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8001"]# Diaz AI – GitHub Monorepo (Pages + Render)
+
+## Kurulum Kısa Özet
+1) Backend URL: Render'a deploy et (render.yaml → Blueprint). `/health` çalışsın.
+2) Frontend `frontend/app.js` → `BASE_URL`'i Render URL'inle değiştir.
+3) Settings → Pages → Source: GitHub Actions. `main`'e push → site canlı.
+
+Detaylar için repodaki README'ye bak.
+
